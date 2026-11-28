@@ -26,6 +26,10 @@
     color-scheme:dark;
   }
 }
+[hidden]{display:none !important}
+:root{--push:#ff5a36; --pull:#2563eb}
+@media (prefers-color-scheme: dark){ :root{--push:#ff7a59; --pull:#6b9bff} }
+
 /* Pull-ups tab: blue instead of orange */
 :root[data-ex="pullup"]{--accent:#2563eb; --accent-ink:#ffffff; --accent-soft:rgba(37,99,235,.12)}
 @media (prefers-color-scheme: dark){
@@ -137,6 +141,26 @@ button{font:inherit; color:inherit}
 .chart .base{stroke:var(--line); stroke-width:1}
 .chart .t{fill:var(--muted); font:12.5px var(--f-body)}
 .chart svg{max-width:100%}
+#chart{position:relative}
+.chart .hit{fill:transparent; cursor:pointer}
+.chart .vt{fill:var(--fg); font-family:var(--f-body); font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none}
+.chart svg.hovering .col .b{opacity:.35; transition:opacity .12s}
+.chart svg.hovering .col.hl .b{opacity:1}
+.chart svg .col.hl .hit{fill:var(--accent-soft)}
+.tip{
+  position:absolute; top:0; z-index:5; min-width:180px; max-width:240px; pointer-events:none;
+  background:var(--fg); color:var(--bg); border-radius:12px; padding:10px 12px; font-size:13.5px;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+}
+.tip-h{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin-bottom:6px}
+.tip-h span{opacity:.75; font-size:12.5px; white-space:nowrap}
+.tip ol{list-style:none; margin:0; padding:0; display:grid; gap:3px}
+.tip li{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:baseline; font-variant-numeric:tabular-nums}
+.tip li .tm{opacity:.7; font-size:12.5px}
+.tip li b{font-family:var(--f-num); font-size:17px; font-weight:700}
+.tip p{margin:0; opacity:.75}
+.legend span{white-space:nowrap}
+.legend{flex-wrap:wrap; row-gap:4px}
 .legend{display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--muted)}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
 
@@ -152,6 +176,59 @@ button{font:inherit; color:inherit}
 .del:hover{color:var(--danger)}
 .del.arm{color:var(--danger); font-weight:700}
 .empty{margin:0; color:var(--muted)}
+
+/* friends & profile */
+.fview{max-width:1080px; margin:0 auto; display:grid; gap:16px; padding-bottom:48px}
+@media (min-width:900px){ .fview{grid-template-columns:minmax(0, 400px) minmax(0, 1fr); align-items:start} }
+.fcol{display:grid; gap:16px; min-width:0; align-content:start}
+.fp{margin:0 0 12px; color:var(--muted)}
+.msg{margin:10px 0 0; font-size:14px; color:var(--muted)}
+.msg.err{color:var(--danger)}
+.fform{display:grid; gap:14px}
+.field{display:grid; gap:5px; font-size:14px; font-weight:600}
+.field small{font-weight:400; color:var(--muted); font-size:13px}
+.field input, .field textarea, .finput{
+  min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--fg);
+  font:16px var(--f-body); padding:10px 12px; width:100%; resize:vertical;
+}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.row .finput{flex:1 1 180px; width:auto}
+.swatches{display:flex; gap:10px; flex-wrap:wrap; border:0; padding:0; margin:0}
+.swatches legend{font-size:14px; font-weight:600; margin-bottom:6px; padding:0}
+.swatches label{position:relative; cursor:pointer}
+.swatches input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.swatches span{display:block; width:34px; height:34px; border-radius:50%; border:3px solid transparent; outline:2px solid transparent}
+.swatches input:checked + span{border-color:var(--surface); outline-color:var(--fg)}
+.swatches input:focus-visible + span{outline-color:var(--accent)}
+.av{flex:none; display:inline-grid; place-items:center; width:42px; height:42px; border-radius:50%; color:#fff; font-weight:700; font-size:18px}
+.av.sm{width:32px; height:32px; font-size:14px}
+.av-orange{background:#ff5a36} .av-blue{background:#2563eb} .av-green{background:#16a34a}
+.av-purple{background:#7c3aed} .av-pink{background:#db2777} .av-yellow{background:#ca8a04}
+.me-row{display:flex; align-items:center; gap:12px}
+.me-row .who2{flex:1; min-width:0}
+.who2{display:grid; min-width:0}
+.who2 b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.who2 span{color:var(--muted); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bio{margin:12px 0 0; font-size:15px}
+.plist{list-style:none; margin:0; padding:0}
+.plist li{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.plist li .who2{flex:1}
+.plist h3{margin:14px 0 4px; font-size:13px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+.board .hd, .board .r{display:grid; grid-template-columns:1.6em minmax(0,1fr) repeat(4, 3.6em); gap:6px; align-items:center}
+.board .hd{font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:2px 0}
+.board .hd .grp{grid-column:span 2; text-align:center; border-bottom:1px solid var(--line); padding-bottom:4px}
+.board .hd .c{text-align:right}
+.board .r{padding:10px 6px; margin:0 -6px; border-radius:12px; border-bottom:1px solid var(--line)}
+.board .r.me{background:var(--accent-soft); border-bottom-color:transparent}
+.board .r .nm{display:flex; align-items:center; gap:8px; min-width:0}
+.board .rk{font-family:var(--f-num); font-weight:700; color:var(--muted); font-size:18px}
+.num{font-family:var(--f-num); font-weight:700; font-size:22px; text-align:right; font-variant-numeric:tabular-nums}
+.num.pu{color:var(--push)} .num.pl{color:var(--pull)}
+@media (max-width:480px){
+  .board .hd, .board .r{grid-template-columns:1.2em minmax(0,1fr) repeat(4, 2.7em); gap:4px}
+  .num{font-size:18px}
+  .board .r .av{display:none}
+}
 
 /* sign-in dialog */
 dialog.auth{width:min(400px, calc(100% - 32px)); border:1px solid var(--line); border-radius:18px; background:var(--surface); color:var(--fg); padding:22px}
@@ -185,6 +262,7 @@ dialog.auth::backdrop{background:rgba(10,12,18,.55)}
   <nav class="tabs" aria-label="Exercise">
     <button type="button" class="tab" data-ex="pushup">Push-ups</button>
     <button type="button" class="tab" data-ex="pullup">Pull-ups</button>
+    <button type="button" class="tab" data-view="friends">Friends</button>
   </nav>
   <div id="account"></div>
 </header>
@@ -253,6 +331,9 @@ dialog.auth::backdrop{background:rgba(10,12,18,.55)}
     </section>
   </div>
 </main>
+
+<section class="fview" id="friendsView" aria-label="Friends" hidden></section>
+
 <dialog class="auth" id="authDlg" aria-labelledby="authTitle">
   <button type="button" class="x" id="authClose" aria-label="Close">×</button>
   <h2 id="authTitle">Sign in</h2>
@@ -339,12 +420,31 @@ function switchEx(ex){
   $('#goalWrap').innerHTML = '';
   renderAll();
 }
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchEx(b.dataset.ex));
-window.addEventListener('hashchange', () => { const ex = exFromHash(); if (ex) switchEx(ex); });
+// Views: the tracker (push-ups / pull-ups) or the Friends page.
+state.view = location.hash === '#friends' ? 'friends' : 'track';
+function showView(v){
+  state.view = v;
+  $('main.layout').hidden = v === 'friends';
+  $('#friendsView').hidden = v !== 'friends';
+  history.replaceState(null, '', '#' + (v === 'friends' ? 'friends' : E().hash));
+  renderAll();
+  if (v === 'friends') loadFriends();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  if (b.dataset.view === 'friends') return showView('friends');
+  if (state.view === 'friends'){ state.view = 'track'; $('main.layout').hidden = false; $('#friendsView').hidden = true; }
+  if (b.dataset.ex !== state.ex) switchEx(b.dataset.ex); else showView('track');
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#friends') return showView('friends');
+  const ex = exFromHash(); if (!ex) return;
+  if (state.view === 'friends'){ state.view = 'track'; $('main.layout').hidden = false; $('#friendsView').hidden = true; }
+  if (ex !== state.ex) switchEx(ex); else showView('track');
+});
 
 function renderTabs(){
   document.querySelectorAll('.tab').forEach(b => {
-    const on = b.dataset.ex === state.ex;
+    const on = b.dataset.view === 'friends' ? state.view === 'friends' : state.view !== 'friends' && b.dataset.ex === state.ex;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
@@ -375,7 +475,7 @@ function renderAccount(){
     return;
   }
   const m = state.user.user_metadata || {};
-  const name = (m.full_name || m.name || state.user.email || 'You').split(' ')[0];
+  const name = F.profile ? nameOf(F.profile) : (m.full_name || m.name || state.user.email || 'You').split(' ')[0];
   el.innerHTML = `<span class="who">${m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(name)}</span></span>
     <button type="button" class="btn small ghost" id="signout">Sign out</button>`;
   $('#signout').onclick = signOut;
@@ -462,28 +562,62 @@ function renderChart(t){
   const max = Math.max(state.goal, ...days.map(x => x.v)) * 1.1;
   const bw = W / days.length, w = Math.max(5, Math.min(26, bw * .7));
   const fmt = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
-  let bars = '';
+  let cols = '';
   days.forEach((x, i) => {
-    if (!x.v) return;
-    const bx = i * bw + (bw - w) / 2, met = x.v >= state.goal ? 'met' : '';
-    let y = top + ch;
+    const cx = i * bw, bx = cx + (bw - w) / 2, met = x.v >= state.goal ? 'met' : '';
+    let segs = '', y = top + ch;
     x.sets.forEach((s, j) => {
       const h = s.reps / max * ch;
       const segH = Math.max(1.5, h - (j < x.sets.length - 1 ? GAP : 0));
       y -= h;
-      bars += `<rect class="b ${met}" x="${bx.toFixed(1)}" y="${(y + (h - segH)).toFixed(1)}" width="${w.toFixed(1)}" height="${segH.toFixed(1)}" rx="1.5"><title>${fmt(x.d)} · set ${j + 1} of ${x.sets.length}: ${s.reps} ${s.reps === 1 ? E().one : E().many} (day total ${x.v})</title></rect>`;
+      segs += `<rect class="b ${met}" x="${bx.toFixed(1)}" y="${(y + (h - segH)).toFixed(1)}" width="${w.toFixed(1)}" height="${segH.toFixed(1)}" rx="1.5"/>`;
     });
+    // Day total above the bar, shrunk to fit the column width on narrow screens.
+    let total = '';
+    if (x.v){
+      const fs = Math.max(8, Math.min(12.5, bw / (String(x.v).length * .62)));
+      total = `<text class="vt" x="${(cx + bw / 2).toFixed(1)}" y="${(top + ch - x.v / max * ch - 5).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}">${x.v}</text>`;
+    }
+    // A full-height invisible strip per day, so hovering anywhere in the column opens the card.
+    cols += `<g class="col" data-day="${i}"><rect class="hit" x="${cx.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${top + ch}"/>${segs}${total}</g>`;
   });
+  chartDays = days.map(x => ({...x, cx: (days.indexOf(x) + .5) * bw}));
   const gy = (top + ch - state.goal / max * ch).toFixed(1);
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${E().label} per day for the last 30 days, split into sets">
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${E().label} per day for the last 30 days, split into sets. Hover or tap a day to see its sets.">
     <line class="base" x1="0" x2="${W}" y1="${top + ch}" y2="${top + ch}"/>
     <line class="gl" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>
-    ${bars}
+    ${cols}
     <text class="t" x="0" y="${gy - 6}">Goal ${state.goal}</text>
     <text class="t" x="0" y="${H - 6}">${fmt(days[0].d)}</text>
     <text class="t" x="${W}" y="${H - 6}" text-anchor="end">Today</text>
-  </svg>`;
+  </svg><div class="tip" id="chartTip" hidden></div>`;
 }
+
+/* ---------- chart hover card: the sets that make up a day ---------- */
+let chartDays = [];
+function showTip(i){
+  const x = chartDays[i]; if (!x) return;
+  const tip = $('#chartTip'), svg = $('#chart svg');
+  svg.classList.add('hovering');
+  svg.querySelectorAll('.col').forEach(g => g.classList.toggle('hl', g.dataset.day == i));
+  const label = i === chartDays.length - 1 ? 'Today' : x.d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  const n = x.sets.length;
+  tip.innerHTML = `<div class="tip-h"><b>${label}</b><span>${x.v} ${x.v === 1 ? E().one : E().many}${n ? ` · ${n} set${n === 1 ? '' : 's'}` : ''}</span></div>` +
+    (n ? `<ol>${x.sets.map((s, j) => `<li><span>Set ${j + 1}</span><span class="tm">${new Date(s.done_at).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}</span><b>${s.reps}</b></li>`).join('')}</ol>`
+       : `<p>No ${E().many} this day.</p>`);
+  tip.hidden = false;
+  const box = $('#chart'), bw = box.clientWidth, tw = tip.offsetWidth;
+  const left = Math.max(0, Math.min(bw - tw, x.cx - tw / 2));
+  tip.style.left = left + 'px';
+}
+function hideTip(){
+  const tip = $('#chartTip'); if (tip) tip.hidden = true;
+  const svg = $('#chart svg'); if (svg){ svg.classList.remove('hovering'); svg.querySelectorAll('.col.hl').forEach(g => g.classList.remove('hl')); }
+}
+$('#chart').addEventListener('pointerover', e => { const g = e.target.closest('.col'); if (g) showTip(+g.dataset.day); });
+$('#chart').addEventListener('pointerdown', e => { const g = e.target.closest('.col'); if (g) showTip(+g.dataset.day); });
+$('#chart').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#chart')) hideTip(); });
 if ('ResizeObserver' in window){
   new ResizeObserver(() => {
     const w = Math.round($('#chart').clientWidth);
@@ -515,7 +649,9 @@ function renderHistory(t){
 
 function renderAll(){
   const t = totalsByDay();
-  renderTabs(); renderAccount(); renderBanner(); renderToday(); renderCounter(); renderStats(t); renderChart(t); renderHistory(t);
+  renderTabs(); renderAccount();
+  if (state.view === 'friends'){ renderFriends(); return; }
+  renderBanner(); renderToday(); renderCounter(); renderStats(t); renderChart(t); renderHistory(t);
 }
 
 /* ---------- counting ---------- */
@@ -684,15 +820,223 @@ async function setUser(u){
   if (u){
     loadExPrefs();
     state.loading = true; state.sets = []; renderAll();
-    const {data, error} = await sb.from('workout_sets').select('id,reps,exercise,done_at').order('done_at', {ascending: false}).limit(10000);
+    // Only this person's own sets (friends' sets are readable too, but they belong on the Friends page).
+    const {data, error} = await sb.from('workout_sets').select('id,reps,exercise,done_at').eq('user_id', u.id).order('done_at', {ascending: false}).limit(10000);
     state.loading = false;
     if (error) toast("Couldn't load your history. Refresh the page to try again.");
     state.sets = error ? [] : data;
+    await loadProfile();
   } else {
     state.sets = state.localSets;
+    Object.assign(F, {profile: null, profileLoaded: false, list: [], people: {}, stats: {}, msg: '', editing: false});
   }
   renderAll();
+  if (u && state.view === 'friends') loadFriends();
 }
+
+/* ---------- profile & friends ---------- */
+const COLORS = ['orange', 'blue', 'green', 'purple', 'pink', 'yellow'];
+const F = {profile: null, profileLoaded: false, missing: false, list: [], people: {}, stats: {}, loading: false, msg: '', msgErr: false, editing: false};
+const isMissing = err => !!err && (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|could not find the table/i.test(err.message || ''));
+const nameOf = p => p ? (p.nickname || '@' + p.username) : 'Someone';
+const avatar = (p, sm) => `<span class="av ${sm ? 'sm' : ''} av-${COLORS.includes(p && p.avatar_color) ? p.avatar_color : 'orange'}" aria-hidden="true">${esc((nameOf(p).replace('@', '')[0] || '?').toUpperCase())}</span>`;
+const PCOLS = 'id,username,nickname,bio,avatar_color';
+const otherId = r => r.requester === state.user.id ? r.addressee : r.requester;
+
+async function loadProfile(){
+  F.profile = null; F.profileLoaded = false;
+  if (!sb || !state.user) return;
+  const {data, error} = await sb.from('profiles').select(PCOLS).eq('id', state.user.id).maybeSingle();
+  if (isMissing(error)) F.missing = true;
+  F.profile = error ? null : data;
+  F.profileLoaded = true;
+}
+
+async function loadFriends(){
+  if (!sb || !state.user || !F.profile){ renderFriends(); return; }
+  F.loading = true; renderFriends();
+  const me = state.user.id;
+  const {data: rows, error} = await sb.from('friendships').select('id,requester,addressee,status,created_at').order('created_at', {ascending: false});
+  if (error){
+    F.loading = false;
+    if (isMissing(error)) F.missing = true; else { F.msg = "Couldn't load your friends. Refresh to try again."; F.msgErr = true; }
+    renderFriends(); return;
+  }
+  F.list = rows;
+  F.people = {[me]: F.profile};
+  const others = [...new Set(rows.map(otherId))];
+  if (others.length){
+    const {data: ps} = await sb.from('profiles').select(PCOLS).in('id', others);
+    (ps || []).forEach(p => { F.people[p.id] = p; });
+  }
+  const friendIds = rows.filter(r => r.status === 'accepted').map(otherId);
+  const since = dayOffset(-6); since.setHours(0, 0, 0, 0);
+  const {data: sets} = await sb.from('workout_sets').select('user_id,exercise,reps,done_at')
+    .in('user_id', [me, ...friendIds]).gte('done_at', since.toISOString()).limit(20000);
+  const tk = todayKey();
+  F.stats = {};
+  for (const id of [me, ...friendIds]) F.stats[id] = {tPush: 0, tPull: 0, wPush: 0, wPull: 0};
+  for (const s of sets || []){
+    const st = F.stats[s.user_id]; if (!st) continue;
+    const push = exOf(s) === 'pushup';
+    if (push) st.wPush += s.reps; else st.wPull += s.reps;
+    if (dk(s.done_at) === tk){ if (push) st.tPush += s.reps; else st.tPull += s.reps; }
+  }
+  F.loading = false;
+  renderFriends();
+}
+
+function renderFriends(){
+  const el = $('#friendsView');
+  if (el.hidden) return;
+  const card = h => `<section class="card">${h}</section>`;
+  if (!sb){ el.innerHTML = card(`<h2>Friends</h2><p class="fp">Friends needs accounts, which aren't set up on this copy of the app.</p>`); return; }
+  if (!state.user){
+    el.innerHTML = card(`<h2>Friends</h2><p class="fp">Sign in to make a profile, add friends and see how much they do.</p><button type="button" class="btn primary" id="fSignin">Sign in</button>`);
+    $('#fSignin').onclick = () => openAuth('signin'); return;
+  }
+  if (F.missing){ el.innerHTML = card(`<h2>Friends</h2><p class="msg err">Friends isn't switched on yet. Run <b>friends.sql</b> in Supabase's SQL Editor, then refresh this page.</p>`); return; }
+  if (!F.profileLoaded){ el.innerHTML = card(`<p class="msg">Loading your profile…</p>`); return; }
+  if (!F.profile || F.editing){ el.innerHTML = profileForm(); bindProfileForm(); return; }
+
+  const me = state.user.id;
+  const incoming = F.list.filter(r => r.status === 'pending' && r.addressee === me);
+  const outgoing = F.list.filter(r => r.status === 'pending' && r.requester === me);
+  const friends = F.list.filter(r => r.status === 'accepted');
+  const who = id => { const p = F.people[id]; return `<span class="who2"><b>${id === me ? 'You' : esc(nameOf(p))}</b>${p ? `<span>@${esc(p.username)}</span>` : ''}</span>`; };
+  const li = (r, btns) => `<li>${avatar(F.people[otherId(r)], true)}${who(otherId(r))}${btns}</li>`;
+  const b = (act, id, label, primary) => `<button type="button" class="btn small ${primary ? 'primary' : 'ghost'}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+
+  const p = F.profile;
+  const left = `
+    <section class="card">
+      <h2>Your profile</h2>
+      <div class="me-row">${avatar(p)}<span class="who2"><b>${esc(nameOf(p))}</b><span>@${esc(p.username)}</span></span>
+        <button type="button" class="btn small ghost" id="pEdit">Edit</button></div>
+      ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}
+      <p class="msg">Friends find you by <b>@${esc(p.username)}</b>.</p>
+    </section>
+    <section class="card">
+      <h2>Add a friend</h2>
+      <form id="addForm" class="row" novalidate>
+        <input id="addUser" class="finput" placeholder="@username" autocapitalize="none" autocomplete="off" aria-label="Friend's username">
+        <button class="btn primary">Send request</button>
+      </form>
+      <p class="msg ${F.msgErr ? 'err' : ''}" id="addMsg" ${F.msg ? '' : 'hidden'}>${esc(F.msg)}</p>
+    </section>
+    ${incoming.length || outgoing.length ? `<section class="card"><h2>Requests</h2><ul class="plist">
+      ${incoming.length ? `<h3>Want to be your friend</h3>${incoming.map(r => li(r, b('accept', r.id, 'Accept', true) + b('decline', r.id, 'Decline'))).join('')}` : ''}
+      ${outgoing.length ? `<h3>Waiting for them</h3>${outgoing.map(r => li(r, b('cancel', r.id, 'Cancel'))).join('')}` : ''}
+    </ul></section>` : ''}
+    ${friends.length ? `<section class="card"><h2>Friends (${friends.length})</h2><ul class="plist">
+      ${friends.map(r => li(r, b('remove', r.id, 'Remove'))).join('')}</ul></section>` : ''}`;
+
+  const ids = [me, ...friends.map(otherId)];
+  const zero = {tPush: 0, tPull: 0, wPush: 0, wPull: 0};
+  const rows = ids.map(id => ({id, st: F.stats[id] || zero}))
+    .sort((a, c) => (c.st.wPush + c.st.wPull) - (a.st.wPush + a.st.wPull));
+  const board = `
+    <section class="card">
+      <h2>Leaderboard</h2>
+      <div class="board" role="table" aria-label="You and your friends: today and the last 7 days">
+        <div class="hd" role="row"><span></span><span></span><span class="grp">Today</span><span class="grp">Last 7 days</span></div>
+        <div class="hd" role="row"><span>#</span><span></span><span class="c" style="color:var(--push)">Push</span><span class="c" style="color:var(--pull)">Pull</span><span class="c" style="color:var(--push)">Push</span><span class="c" style="color:var(--pull)">Pull</span></div>
+        ${rows.map((r, i) => `<div class="r ${r.id === me ? 'me' : ''}" role="row">
+          <span class="rk">${i + 1}</span>
+          <span class="nm">${avatar(F.people[r.id], true)}${who(r.id)}</span>
+          <span class="num pu">${r.st.tPush}</span><span class="num pl">${r.st.tPull}</span>
+          <span class="num pu">${r.st.wPush}</span><span class="num pl">${r.st.wPull}</span></div>`).join('')}
+      </div>
+      <p class="msg">${F.loading ? 'Updating…' : friends.length ? 'Ranked by push-ups + pull-ups over the last 7 days.' : 'Add a friend to see how you compare.'}</p>
+    </section>`;
+
+  el.innerHTML = `<div class="fcol">${left}</div><div class="fcol">${board}</div>`;
+  $('#pEdit').onclick = () => { F.editing = true; renderFriends(); };
+  $('#addForm').onsubmit = addFriend;
+}
+
+function profileForm(){
+  const p = F.profile || {};
+  const suggest = p.username || (state.user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+  const color = p.avatar_color || 'orange';
+  return `<section class="card" style="max-width:560px">
+    <h2>${F.profile ? 'Edit profile' : 'Make your profile'}</h2>
+    <p class="fp">${F.profile ? '' : 'Pick a username so friends can find you. '}Friends see your nickname, bio and push-up and pull-up totals. Your email stays private.</p>
+    <form id="pForm" class="fform" novalidate>
+      <label class="field">Nickname<input id="pNick" maxlength="40" value="${esc(p.nickname || '')}" placeholder="Ray"></label>
+      <label class="field">Username<input id="pUser" maxlength="20" autocapitalize="none" autocomplete="off" value="${esc(suggest)}" placeholder="ray_lifts">
+        <small>3–20 characters: lowercase letters, numbers or _. Friends use this to add you.</small></label>
+      <label class="field">Bio<textarea id="pBio" maxlength="160" rows="2" placeholder="Working up to 100 a day.">${esc(p.bio || '')}</textarea><small>Optional, up to 160 characters.</small></label>
+      <fieldset class="swatches"><legend>Avatar colour</legend>
+        ${COLORS.map(c => `<label><input type="radio" name="pColor" value="${c}" ${c === color ? 'checked' : ''} aria-label="${c}"><span class="av-${c}"></span></label>`).join('')}
+      </fieldset>
+      <p class="msg err" id="pErr" hidden></p>
+      <div class="row"><button class="btn primary">Save profile</button>${F.profile ? '<button type="button" class="btn ghost" id="pCancel">Cancel</button>' : ''}</div>
+    </form></section>`;
+}
+function bindProfileForm(){
+  const c = $('#pCancel'); if (c) c.onclick = () => { F.editing = false; renderFriends(); };
+  $('#pForm').onsubmit = async e => {
+    e.preventDefault();
+    const err = m => { $('#pErr').hidden = false; $('#pErr').textContent = m; };
+    const username = $('#pUser').value.trim().replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return err('Username must be 3–20 characters: lowercase letters, numbers or _.');
+    const row = {
+      id: state.user.id, username,
+      nickname: $('#pNick').value.trim() || null,
+      bio: $('#pBio').value.trim() || null,
+      avatar_color: (document.querySelector('input[name="pColor"]:checked') || {}).value || 'orange',
+    };
+    const {data, error} = await sb.from('profiles').upsert(row, {onConflict: 'id'}).select(PCOLS).single();
+    if (error){
+      if (isMissing(error)){ F.missing = true; return renderFriends(); }
+      return err(error.code === '23505' ? `@${username} is taken. Try another one.` : "Couldn't save your profile. Try again.");
+    }
+    F.profile = data; F.editing = false; renderAccount(); toast('Profile saved.'); loadFriends();
+  };
+}
+
+async function addFriend(e){
+  e.preventDefault();
+  const me = state.user.id;
+  const name = $('#addUser').value.trim().replace(/^@/, '').toLowerCase();
+  const say = (m, bad) => { F.msg = m; F.msgErr = !!bad; const el = $('#addMsg'); el.hidden = false; el.textContent = m; el.classList.toggle('err', !!bad); };
+  if (!name) return say('Type a username first.', true);
+  if (name === F.profile.username) return say("That's your own username.", true);
+  const {data: p, error} = await sb.from('profiles').select(PCOLS).eq('username', name).maybeSingle();
+  if (error) return say("Couldn't search right now. Try again.", true);
+  if (!p) return say(`No one has the username @${name}. Check the spelling.`, true);
+  const existing = F.list.find(r => otherId(r) === p.id);
+  if (existing){
+    if (existing.status === 'accepted') return say(`You're already friends with @${name}.`);
+    if (existing.addressee === me) return friendAction('accept', existing.id);
+    return say(`You already sent @${name} a request.`);
+  }
+  const {error: e2} = await sb.from('friendships').insert({addressee: p.id});
+  if (e2) return say(e2.code === '23505' ? `You and @${name} already have a request.` : "Couldn't send the request. Try again.", true);
+  F.msg = `Request sent to @${name}. They'll see it next time they open Friends.`; F.msgErr = false;
+  loadFriends();
+}
+
+async function friendAction(act, id){
+  const {error} = act === 'accept'
+    ? await sb.from('friendships').update({status: 'accepted'}).eq('id', id)
+    : await sb.from('friendships').delete().eq('id', id);
+  if (error) return toast("That didn't work. Try again.");
+  toast({accept: 'Friend added.', decline: 'Request declined.', cancel: 'Request cancelled.', remove: 'Friend removed.'}[act]);
+  F.msg = '';
+  loadFriends();
+}
+// Accept / Decline / Cancel straight away; Remove asks for a second tap.
+$('#friendsView').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  if (btn.dataset.act === 'remove' && !btn.classList.contains('arm')){
+    btn.classList.add('arm'); btn.textContent = 'Tap again to remove';
+    setTimeout(() => { btn.classList.remove('arm'); btn.textContent = 'Remove'; }, 3000);
+    return;
+  }
+  friendAction(btn.dataset.act, btn.dataset.id);
+});
 
 // Live clock above the stats. Also refreshes "Today" totals when the date rolls over at midnight.
 let clockDay = todayKey();
@@ -710,6 +1054,7 @@ setInterval(tickClock, 10000);
 let tt;
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2800); }
 
+if (state.view === 'friends'){ $('main.layout').hidden = true; $('#friendsView').hidden = false; }
 renderAll();
 if (sb){
   try {
