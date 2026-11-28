@@ -115,6 +115,11 @@ button{font:inherit; color:inherit}
 .actions{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:8px; margin-top:8px}
 .sync{margin:12px 0 0; font-size:13.5px; color:var(--muted)}
 
+/* clock */
+.clock{display:flex; align-items:baseline; justify-content:space-between; gap:6px 16px; flex-wrap:wrap; padding:2px 4px}
+.clock-t{font-family:var(--f-num); font-weight:800; font-size:clamp(44px, 9vw, 64px); line-height:.9; font-variant-numeric:tabular-nums}
+.clock-d{font-size:16px; font-weight:600; color:var(--muted)}
+
 /* stats */
 .stats{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
 @media (min-width:560px){ .stats{grid-template-columns:repeat(4, minmax(0,1fr))} }
@@ -225,6 +230,10 @@ dialog.auth::backdrop{background:rgba(10,12,18,.55)}
   </div>
 
   <div class="col">
+    <section class="clock" aria-label="Current time and date">
+      <time class="clock-t" id="clockTime"></time>
+      <span class="clock-d" id="clockDate"></span>
+    </section>
     <section class="stats" aria-label="Your numbers">
       <div class="stat hot"><span class="v" id="sStreak">0</span><span class="k">Day streak</span></div>
       <div class="stat"><span class="v" id="sBest">0</span><span class="k">Best set</span></div>
@@ -452,7 +461,7 @@ function renderChart(t){
   }
   const max = Math.max(state.goal, ...days.map(x => x.v)) * 1.1;
   const bw = W / days.length, w = Math.max(5, Math.min(26, bw * .7));
-  const fmt = d => d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  const fmt = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
   let bars = '';
   days.forEach((x, i) => {
     if (!x.v) return;
@@ -493,10 +502,10 @@ function renderHistory(t){
   let html = '<div class="hist">';
   for (const [k, list] of groups){
     const label = k === todayKey() ? 'Today' : k === yk ? 'Yesterday'
-      : new Date(list[0].done_at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'});
+      : new Date(list[0].done_at).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
     html += `<div class="day"><h3>${label}<span>${t[k]} ${E().many}</span></h3><ul>`;
     for (const s of list){
-      const tm = new Date(s.done_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+      const tm = new Date(s.done_at).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
       html += `<li><span class="tm">${tm}</span><span class="rp">${s.reps}</span><button type="button" class="del" data-id="${esc(s.id)}" aria-label="Delete set of ${s.reps}">Delete</button></li>`;
     }
     html += '</ul></div>';
@@ -684,6 +693,19 @@ async function setUser(u){
   }
   renderAll();
 }
+
+// Live clock above the stats. Also refreshes "Today" totals when the date rolls over at midnight.
+let clockDay = todayKey();
+function tickClock(){
+  const now = new Date();
+  const el = $('#clockTime');
+  el.textContent = now.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+  el.dateTime = now.toISOString();
+  $('#clockDate').textContent = now.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+  if (todayKey() !== clockDay){ clockDay = todayKey(); renderAll(); }
+}
+tickClock();
+setInterval(tickClock, 10000);
 
 let tt;
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2800); }
