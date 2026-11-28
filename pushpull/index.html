@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PushPull</title>
+<meta name="description" content="Count your push-ups and pull-ups, hit a daily goal and keep your streak. Sign in to keep your history on every device.">
+<meta name="theme-color" content="#eceef4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1118" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first one-screen tracker. Today's ring and a huge tap pad on the left; streak, 30-day chart and history on the right (stacked on phones). */
+:root{
+  --bg:#eceef4; --surface:#f8f9fc; --fg:#141722; --muted:#5d6274; --line:#d3d7e2; --track:#dde1ea;
+  --accent:#ff5a36; --accent-ink:#ffffff; --accent-soft:rgba(255,90,54,.12); --bar:#c3c8d6; --danger:#c62828;
+  --f-num:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1118; --surface:#161925; --fg:#e8eaf2; --muted:#9298ab; --line:#272b3a; --track:#232736;
+    --accent:#ff7a59; --accent-ink:#1a0d08; --accent-soft:rgba(255,122,89,.14); --bar:#353a4d; --danger:#ff8a80;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:16px; line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px}
+
+.top{max-width:1080px; margin:0 auto; padding-block:16px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.brand{display:flex; align-items:baseline; gap:8px; text-decoration:none; color:var(--fg)}
+.brand b{font-family:var(--f-num); font-weight:800; font-size:30px; letter-spacing:.01em; text-transform:uppercase}
+.brand span{font-size:13px; color:var(--muted)}
+.brand span a{color:inherit}
+#account{display:flex; align-items:center; gap:10px}
+.who{display:flex; align-items:center; gap:8px; font-weight:600; font-size:15px}
+.who img{width:30px; height:30px; border-radius:50%; object-fit:cover}
+.pill{font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 10px}
+
+.tabs{display:inline-flex; gap:4px; padding:4px; background:var(--surface); border:1px solid var(--line); border-radius:999px}
+.tab{min-height:38px; border:0; background:transparent; border-radius:999px; padding:0 18px; font-weight:700; font-size:15px; color:var(--muted); cursor:pointer; transition:background .15s, color .15s}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--fg); color:var(--bg)}
+@media (max-width:640px){ .tabs{order:3; width:100%} .tab{flex:1} }
+
+.btn{min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); font-weight:600; font-size:15px; padding:0 14px; cursor:pointer; transition:background .15s, border-color .15s, transform .08s}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45; cursor:default}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:36px; font-size:14px; padding:0 12px}
+
+.layout{max-width:1080px; margin:0 auto; display:grid; gap:16px; padding-bottom:48px}
+.col{display:grid; gap:16px; min-width:0; align-content:start}
+@media (min-width:900px){
+  .layout{grid-template-columns:minmax(0, 430px) minmax(0, 1fr); align-items:start}
+  .col.left{position:sticky; top:12px}
+}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px}
+.card h2{margin:0 0 12px; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+
+.banner{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; border-color:var(--accent); background:var(--accent-soft)}
+.banner p{margin:0; flex:1 1 220px}
+
+/* today */
+.today{display:flex; align-items:center; gap:18px}
+.ring{width:118px; height:118px; flex:none}
+.ring circle{fill:none; stroke-width:12}
+.ring .trk{stroke:var(--track)}
+.ring .prog{stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset .5s ease}
+.ring.pulse{animation:pulse .6s ease 2}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.ring text{font-family:var(--f-num); font-weight:800; fill:var(--fg); font-variant-numeric:tabular-nums}
+.ring .pct{font-size:15px; fill:var(--muted); font-family:var(--f-body); font-weight:600}
+.today-t{display:grid; gap:2px; min-width:0}
+.today-t .lab{font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.big{font-family:var(--f-num); font-weight:800; font-size:56px; line-height:.9; font-variant-numeric:tabular-nums}
+.goal{justify-self:start; background:none; border:0; padding:4px 0; color:var(--muted); cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px}
+.goal b{color:var(--fg)}
+.goalform{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.goalform input{width:90px; min-height:40px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--fg); font:600 17px var(--f-body); padding:0 10px}
+.left-msg{margin:10px 0 0; font-size:14px; color:var(--muted)}
+
+/* counter */
+.setlab{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px}
+.setlab span{font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.setlab small{font-size:13px; color:var(--muted)}
+.pad{
+  width:100%; min-height:min(44vh, 340px); border-radius:20px; border:2px dashed var(--line); background:var(--bg);
+  display:grid; place-items:center; align-content:center; gap:4px; padding:16px; cursor:pointer;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:background .12s, border-color .12s;
+}
+.pad:active{background:var(--accent-soft); border-color:var(--accent)}
+#setCount{font-family:var(--f-num); font-weight:800; font-size:clamp(120px, 36vw, 190px); line-height:.85; font-variant-numeric:tabular-nums; display:block}
+.pad.bump #setCount{animation:bump .14s ease-out}
+@keyframes bump{40%{transform:scale(1.08)}}
+.pad-hint{font-size:14px; color:var(--muted); max-width:30ch; text-align:center}
+.quick{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-top:10px}
+.actions{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:8px; margin-top:8px}
+.sync{margin:12px 0 0; font-size:13.5px; color:var(--muted)}
+
+/* stats */
+.stats{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+@media (min-width:560px){ .stats{grid-template-columns:repeat(4, minmax(0,1fr))} }
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; display:grid; gap:2px}
+.stat .v{font-family:var(--f-num); font-weight:800; font-size:40px; line-height:1; font-variant-numeric:tabular-nums}
+.stat .k{font-size:13px; color:var(--muted)}
+.stat.hot .v{color:var(--accent)}
+
+/* chart */
+.chart svg{width:100%; height:auto; display:block}
+.chart .b{fill:var(--bar)}
+.chart .b.met{fill:var(--accent)}
+.chart .b.today{stroke:var(--fg); stroke-width:1.5}
+.chart .gl{stroke:var(--muted); stroke-dasharray:4 4; stroke-width:1}
+.chart .base{stroke:var(--line); stroke-width:1}
+.chart .t{fill:var(--muted); font:20px var(--f-body)}
+.legend{display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--muted)}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
+
+/* history */
+.hist{list-style:none; margin:0; padding:0; display:grid; gap:14px}
+.day h3{margin:0 0 6px; display:flex; justify-content:space-between; font-size:14px; font-weight:700}
+.day h3 span{color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums}
+.day ul{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+.day li{display:grid; grid-template-columns:5.5em minmax(0,1fr) auto; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line)}
+.day .tm{color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums}
+.day .rp{font-family:var(--f-num); font-weight:700; font-size:22px; font-variant-numeric:tabular-nums}
+.del{background:none; border:0; color:var(--muted); cursor:pointer; padding:6px 8px; border-radius:8px; font-size:14px}
+.del:hover{color:var(--danger)}
+.del.arm{color:var(--danger); font-weight:700}
+.empty{margin:0; color:var(--muted)}
+
+/* sign-in dialog */
+dialog.auth{width:min(400px, calc(100% - 32px)); border:1px solid var(--line); border-radius:18px; background:var(--surface); color:var(--fg); padding:22px}
+.auth [hidden]{display:none !important}
+dialog.auth::backdrop{background:rgba(10,12,18,.55)}
+.auth h2{margin:0 0 4px; font-size:22px; font-weight:700}
+.auth .sub{margin:0 0 16px; color:var(--muted); font-size:14.5px}
+.auth form{display:grid; gap:12px}
+.auth label{display:grid; gap:5px; font-size:14px; font-weight:600}
+.auth input{min-height:46px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--fg); font:16px var(--f-body); padding:0 12px}
+.auth input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.auth .err{margin:0; color:var(--danger); font-size:14px}
+.auth .ok{margin:0; color:var(--fg); font-size:14px; background:var(--accent-soft); border-radius:10px; padding:10px 12px}
+.auth .links{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:14px}
+.auth .link{background:none; border:0; padding:4px 0; color:var(--muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.auth .link:hover{color:var(--fg)}
+.auth .x{position:absolute; top:12px; right:12px; background:none; border:0; font-size:22px; line-height:1; color:var(--muted); cursor:pointer; padding:6px 10px; border-radius:8px}
+
+#toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 20px);
+  background:var(--fg); color:var(--bg); padding:10px 16px; border-radius:12px; font-weight:600; font-size:15px;
+  opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:calc(100% - 32px); text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%, 0)}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><b>PushPull</b><span>by ayoshi</span></a>
+  <nav class="tabs" aria-label="Exercise">
+    <button type="button" class="tab" data-ex="pushup">Push-ups</button>
+    <button type="button" class="tab" data-ex="pullup">Pull-ups</button>
+  </nav>
+  <div id="account"></div>
+</header>
+
+<main class="layout">
+  <div class="col left">
+    <div id="banner" hidden></div>
+
+    <section class="card" aria-label="Today">
+      <div class="today">
+        <svg class="ring" id="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="trk" cx="60" cy="60" r="50"/>
+          <circle class="prog" id="ringProg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          <text id="ringPct" class="pct" x="60" y="66" text-anchor="middle">0%</text>
+        </svg>
+        <div class="today-t">
+          <span class="lab">Today</span>
+          <span class="big" id="todayTotal">0</span>
+          <div id="goalWrap"></div>
+        </div>
+      </div>
+      <p class="left-msg" id="leftMsg"></p>
+    </section>
+
+    <section class="card" aria-label="Current set">
+      <div class="setlab"><span>Current set</span><small>Space bar works too</small></div>
+      <button type="button" class="pad" id="pad" aria-label="Add one push-up">
+        <span id="setCount">0</span>
+        <span class="pad-hint" id="padHint">Tap once per push-up. Or put your phone on the floor and touch it with your chest.</span>
+      </button>
+      <div class="quick">
+        <button type="button" class="btn" data-add="-1" id="minus">−1</button>
+        <button type="button" class="btn" data-add="5">+5</button>
+        <button type="button" class="btn" data-add="10">+10</button>
+        <button type="button" class="btn" data-add="20">+20</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="clear">Clear</button>
+        <button type="button" class="btn primary" id="save">Save set</button>
+      </div>
+      <p class="sync" id="sync"></p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="stats" aria-label="Your numbers">
+      <div class="stat hot"><span class="v" id="sStreak">0</span><span class="k">Day streak</span></div>
+      <div class="stat"><span class="v" id="sBest">0</span><span class="k">Best set</span></div>
+      <div class="stat"><span class="v" id="sWeek">0</span><span class="k">Last 7 days</span></div>
+      <div class="stat"><span class="v" id="sAll">0</span><span class="k">All time</span></div>
+    </section>
+
+    <section class="card chart" aria-labelledby="chartH">
+      <h2 id="chartH">Last 30 days</h2>
+      <div id="chart"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Goal reached</span><span><i style="background:var(--bar)"></i>Under goal</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="histH">
+      <h2 id="histH">Recent sets</h2>
+      <div id="history"></div>
+    </section>
+  </div>
+</main>
+<dialog class="auth" id="authDlg" aria-labelledby="authTitle">
+  <button type="button" class="x" id="authClose" aria-label="Close">×</button>
+  <h2 id="authTitle">Sign in</h2>
+  <p class="sub" id="authSub">Sign in to keep your sets on every device.</p>
+  <form id="authForm" novalidate>
+    <label id="emailRow">Email<input id="authEmail" type="email" autocomplete="email" inputmode="email" required></label>
+    <label id="passRow">Password<input id="authPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <p class="err" id="authErr" hidden></p>
+    <p class="ok" id="authOk" hidden></p>
+    <button class="btn primary" id="authSubmit">Sign in</button>
+    <div class="links">
+      <button type="button" class="link" id="authSwitch">New here? Create an account</button>
+      <button type="button" class="link" id="authForgot">Forgot password?</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ================= SUPABASE SETTINGS =================
+   Paste your project's URL and its anon / publishable key here (Supabase → Project Settings → API).
+   Both are safe to publish: Row Level Security keeps each person's sets private.
+   NEVER put the service_role / secret key in this file.
+   While these are empty, the app still works and saves sets on this device only. */
+const SUPABASE_URL = 'https://ywaieifdamcfdpglyafd.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_VIKWlaZvfX4K5fPSRgEW1A_i0WQaaD0';
+/* ===================================================== */
+
+(async () => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const dk = t => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const LS = {
+  get(k, f){ try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch { return f; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const byNewest = (a, b) => new Date(b.done_at) - new Date(a.done_at);
+
+let sb = null;
+try { if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch { sb = null; }
+
+const EX = {
+  pushup: {label: 'Push-ups', one: 'push-up', many: 'push-ups', goal: 100, hash: 'pushups',
+           hint: 'Tap once per push-up. Or put your phone on the floor and touch it with your chest.'},
+  pullup: {label: 'Pull-ups', one: 'pull-up', many: 'pull-ups', goal: 20, hash: 'pullups',
+           hint: 'Tap once after each pull-up, or press the space bar.'},
+};
+const exOf = s => s.exercise || 'pushup';
+const exFromHash = () => location.hash === '#pullups' ? 'pullup' : location.hash === '#pushups' ? 'pushup' : null;
+const startEx = exFromHash() || LS.get('pushpull:ex', 'pushup');
+
+// state.sets holds every set (both exercises); mine() is the ones for the open tab.
+const state = {
+  user: null,
+  ex: EX[startEx] ? startEx : 'pushup',
+  localSets: LS.get('pushpull:sets', []).sort(byNewest),
+  sets: [],
+  goal: 0,
+  current: 0,
+  loading: false,
+  importDismissed: false,
+};
+state.sets = state.localSets;
+const E = () => EX[state.ex];
+const mine = () => state.sets.filter(s => exOf(s) === state.ex);
+function loadExPrefs(){
+  state.goal = LS.get('pushpull:goal:' + state.ex, E().goal);
+  state.current = LS.get('pushpull:current:' + state.ex, 0);
+  const g = Number(state.user && state.user.user_metadata && state.user.user_metadata['pushpull_goal_' + state.ex]);
+  if (g > 0) state.goal = g;
+}
+loadExPrefs();
+
+function switchEx(ex){
+  if (!EX[ex] || ex === state.ex) return;
+  state.ex = ex;
+  LS.set('pushpull:ex', ex);
+  history.replaceState(null, '', '#' + EX[ex].hash);
+  loadExPrefs();
+  releaseWake();
+  $('#goalWrap').innerHTML = '';
+  renderAll();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchEx(b.dataset.ex));
+window.addEventListener('hashchange', () => { const ex = exFromHash(); if (ex) switchEx(ex); });
+
+function renderTabs(){
+  document.querySelectorAll('.tab').forEach(b => {
+    const on = b.dataset.ex === state.ex;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('#pad').setAttribute('aria-label', `Add one ${E().one}`);
+  $('#padHint').textContent = E().hint;
+  document.title = `${E().label} · PushPull`;
+}
+
+/* ---------- numbers ---------- */
+function totalsByDay(){ const t = {}; for (const s of mine()){ const k = dk(s.done_at); t[k] = (t[k] || 0) + s.reps; } return t; }
+const todayKey = () => dk(Date.now());
+function todayTotal(){ return totalsByDay()[todayKey()] || 0; }
+function dayOffset(n){ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+function streak(t){
+  let i = t[todayKey()] ? 0 : -1, n = 0;
+  while (t[dk(dayOffset(i))]){ n++; i--; }
+  return n;
+}
+
+/* ---------- rendering ---------- */
+function renderAccount(){
+  const el = $('#account');
+  if (!sb){ el.innerHTML = `<span class="pill">Saved on this device</span>`; return; }
+  if (!state.user){
+    el.innerHTML = `<button type="button" class="btn small primary" id="signin">Sign in</button>`;
+    $('#signin').onclick = () => openAuth('signin');
+    return;
+  }
+  const m = state.user.user_metadata || {};
+  const name = (m.full_name || m.name || state.user.email || 'You').split(' ')[0];
+  el.innerHTML = `<span class="who">${m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(name)}</span></span>
+    <button type="button" class="btn small ghost" id="signout">Sign out</button>`;
+  $('#signout').onclick = signOut;
+}
+
+function renderBanner(){
+  const el = $('#banner');
+  const n = state.localSets.length;
+  if (!state.user || !n || state.importDismissed){ el.hidden = true; el.innerHTML = ''; return; }
+  const reps = state.localSets.reduce((s, x) => s + x.reps, 0);
+  el.hidden = false;
+  el.className = 'card banner';
+  el.innerHTML = `<p>You have <b>${n} set${n === 1 ? '' : 's'}</b> (${reps} reps) saved on this device from before you signed in.</p>
+    <div style="display:flex;gap:8px"><button type="button" class="btn small primary" id="imp">Add to my account</button><button type="button" class="btn small ghost" id="impNo">Not now</button></div>`;
+  $('#imp').onclick = importLocal;
+  $('#impNo').onclick = () => { state.importDismissed = true; renderBanner(); };
+}
+
+function renderToday(){
+  const total = todayTotal(), goal = state.goal;
+  const p = Math.min(1, total / goal);
+  $('#todayTotal').textContent = total;
+  $('#ringProg').setAttribute('stroke-dashoffset', (314.16 * (1 - p)).toFixed(2));
+  $('#ringPct').textContent = Math.round((total / goal) * 100) + '%';
+  const gw = $('#goalWrap');
+  if (!gw.querySelector('form')) gw.innerHTML = `<button type="button" class="goal" id="goalBtn" aria-label="Change daily goal (${goal})">of <b>${goal}</b> goal</button>`;
+  const gb = $('#goalBtn'); if (gb) gb.onclick = editGoal;
+  const left = goal - total;
+  $('#leftMsg').textContent = total === 0 ? `Your goal is ${goal} ${E().many} today. Start with one set.`
+    : left > 0 ? `${left} more to reach today's goal.`
+    : `Goal done. ${total - goal > 0 ? `${total - goal} extra today.` : 'Exactly on target.'}`;
+}
+
+function editGoal(){
+  const gw = $('#goalWrap');
+  gw.innerHTML = `<form class="goalform" id="goalForm"><label for="goalIn" class="lab" style="font-size:14px;color:var(--muted)">Daily goal</label>
+    <input id="goalIn" type="number" inputmode="numeric" min="1" max="5000" value="${state.goal}">
+    <button class="btn small primary">Save</button></form>`;
+  const inp = $('#goalIn'); inp.focus(); inp.select();
+  $('#goalForm').onsubmit = e => {
+    e.preventDefault();
+    const g = Math.max(1, Math.min(5000, Math.round(Number(inp.value) || 0)));
+    state.goal = g; LS.set('pushpull:goal:' + state.ex, g);
+    if (state.user) sb.auth.updateUser({data: {['pushpull_goal_' + state.ex]: g}}).catch(() => {});
+    gw.innerHTML = '';
+    renderAll();
+    toast(`Daily goal set to ${g}.`);
+  };
+}
+
+function renderCounter(){
+  $('#setCount').textContent = state.current;
+  $('#save').textContent = state.current ? `Save set (${state.current})` : 'Save set';
+  $('#minus').disabled = state.current === 0;
+  $('#clear').disabled = state.current === 0;
+  $('#sync').textContent = state.user ? 'Sets are saved to your account, so they show up on any device you sign in on.'
+    : sb ? 'Sets are saved on this device. Sign in to keep them on every device.'
+    : 'Sets are saved on this device.';
+}
+
+function renderStats(t){
+  $('#sStreak').textContent = streak(t);
+  $('#sBest').textContent = mine().reduce((m, s) => Math.max(m, s.reps), 0);
+  let week = 0; for (let i = 0; i > -7; i--) week += t[dk(dayOffset(i))] || 0;
+  $('#sWeek').textContent = week;
+  $('#sAll').textContent = mine().reduce((s, x) => s + x.reps, 0);
+}
+
+function renderChart(t){
+  const days = [];
+  for (let i = -29; i <= 0; i++){ const d = dayOffset(i); days.push({d, v: t[dk(d)] || 0, today: i === 0}); }
+  const W = 600, H = 200, top = 30, bottom = 34, side = 2, ch = H - top - bottom;
+  const max = Math.max(state.goal, ...days.map(x => x.v)) * 1.08;
+  const bw = (W - side * 2) / days.length;
+  const fmt = d => d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  let bars = '';
+  days.forEach((x, i) => {
+    if (!x.v) return;
+    const h = Math.max(2, x.v / max * ch), bx = side + i * bw + bw * .14, w = bw * .72;
+    bars += `<rect class="b ${x.v >= state.goal ? 'met' : ''} ${x.today ? 'today' : ''}" x="${bx.toFixed(1)}" y="${(top + ch - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${fmt(x.d)}: ${x.v} ${E().many}</title></rect>`;
+  });
+  const gy = (top + ch - state.goal / max * ch).toFixed(1);
+  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E().label} per day for the last 30 days">
+    <line class="base" x1="0" x2="${W}" y1="${top + ch}" y2="${top + ch}"/>
+    ${bars}
+    <line class="gl" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>
+    <text class="t" x="${W - 2}" y="${gy - 6}" text-anchor="end">Goal ${state.goal}</text>
+    <text class="t" x="2" y="${H - 6}">${fmt(days[0].d)}</text>
+    <text class="t" x="${W - 2}" y="${H - 6}" text-anchor="end">Today</text>
+  </svg>`;
+}
+
+function renderHistory(t){
+  const el = $('#history');
+  if (state.loading){ el.innerHTML = `<p class="empty">Loading your history…</p>`; return; }
+  const list = mine();
+  if (!list.length){ el.innerHTML = `<p class="empty">No ${E().many} yet. Count a set and tap Save set, and it shows up here.</p>`; return; }
+  const groups = new Map();
+  for (const s of list.slice(0, 80)){ const k = dk(s.done_at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  const yk = dk(dayOffset(-1));
+  let html = '<div class="hist">';
+  for (const [k, list] of groups){
+    const label = k === todayKey() ? 'Today' : k === yk ? 'Yesterday'
+      : new Date(list[0].done_at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'});
+    html += `<div class="day"><h3>${label}<span>${t[k]} ${E().many}</span></h3><ul>`;
+    for (const s of list){
+      const tm = new Date(s.done_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+      html += `<li><span class="tm">${tm}</span><span class="rp">${s.reps}</span><button type="button" class="del" data-id="${esc(s.id)}" aria-label="Delete set of ${s.reps}">Delete</button></li>`;
+    }
+    html += '</ul></div>';
+  }
+  el.innerHTML = html + '</div>';
+}
+
+function renderAll(){
+  const t = totalsByDay();
+  renderTabs(); renderAccount(); renderBanner(); renderToday(); renderCounter(); renderStats(t); renderChart(t); renderHistory(t);
+}
+
+/* ---------- counting ---------- */
+let wake = null;
+async function requestWake(){
+  if (wake || !('wakeLock' in navigator)) return;
+  try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch {}
+}
+function releaseWake(){ try { wake && wake.release(); } catch {} wake = null; }
+
+function setCurrent(n){ state.current = Math.max(0, Math.min(9999, n)); LS.set('pushpull:current:' + state.ex, state.current); renderCounter(); }
+function add(n){
+  setCurrent(state.current + n);
+  if (n > 0){
+    try { navigator.vibrate && navigator.vibrate(12); } catch {}
+    const p = $('#pad'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+    requestWake();
+  }
+}
+
+const pad = $('#pad');
+pad.addEventListener('pointerdown', e => { if (e.button > 0) return; add(1); });
+pad.addEventListener('click', e => { if (e.detail === 0) add(1); });   // keyboard (Enter / Space on the pad)
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat) return;
+  const t = e.target;
+  if (t === pad || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) return;
+  e.preventDefault(); add(1);
+});
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(Number(b.dataset.add)));
+$('#clear').onclick = () => { setCurrent(0); releaseWake(); };
+$('#save').onclick = saveSet;
+
+/* ---------- saving ---------- */
+async function saveSet(){
+  const reps = state.current;
+  if (reps <= 0) return toast('Count some push-ups first.');
+  const before = todayTotal();
+  const row = {reps, exercise: state.ex, done_at: new Date().toISOString()};
+  const btn = $('#save'); btn.disabled = true;
+  if (state.user){
+    const {data, error} = await sb.from('workout_sets').insert(row).select('id,reps,exercise,done_at').single();
+    btn.disabled = false;
+    if (error) return toast("Couldn't save to your account. Check your connection and try again.");
+    state.sets.unshift(data);
+  } else {
+    row.id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.localSets.unshift(row); LS.set('pushpull:sets', state.localSets); state.sets = state.localSets;
+    btn.disabled = false;
+  }
+  setCurrent(0); releaseWake();
+  const after = todayTotal();
+  renderAll();
+  if (before < state.goal && after >= state.goal){
+    toast(`Daily goal reached: ${after} ${E().many} today.`);
+    const r = $('#ring'); r.classList.remove('pulse'); void r.getBoundingClientRect(); r.classList.add('pulse');
+  } else toast(`Saved ${reps} ${reps === 1 ? E().one : E().many}.`);
+}
+
+let armTimer;
+$('#history').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('arm')){
+    document.querySelectorAll('.del.arm').forEach(x => { x.classList.remove('arm'); x.textContent = 'Delete'; });
+    b.classList.add('arm'); b.textContent = 'Tap again to delete';
+    clearTimeout(armTimer); armTimer = setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Delete'; }, 3000);
+    return;
+  }
+  const id = b.dataset.id;
+  if (state.user){
+    const {error} = await sb.from('workout_sets').delete().eq('id', id);
+    if (error) return toast("Couldn't delete that set. Try again.");
+    state.sets = state.sets.filter(s => s.id !== id);
+  } else {
+    state.localSets = state.localSets.filter(s => s.id !== id); LS.set('pushpull:sets', state.localSets); state.sets = state.localSets;
+  }
+  renderAll(); toast('Set deleted.');
+});
+
+async function importLocal(){
+  const rows = state.localSets.map(s => ({reps: s.reps, exercise: exOf(s), done_at: s.done_at}));
+  const {data, error} = await sb.from('workout_sets').insert(rows).select('id,reps,exercise,done_at');
+  if (error) return toast("Couldn't add them to your account. Try again.");
+  state.localSets = []; LS.set('pushpull:sets', []);
+  state.sets = [...data, ...state.sets].sort(byNewest);
+  renderAll(); toast(`Added ${rows.length} set${rows.length === 1 ? '' : 's'} to your account.`);
+}
+
+/* ---------- auth ---------- */
+// Email + password. Modes: signin, signup, forgot (send reset email), newpass (after clicking the reset link).
+const AUTH = {
+  signin:  {title: 'Sign in', sub: 'Sign in to keep your sets on every device.', btn: 'Sign in', sw: 'New here? Create an account', pass: true, email: true},
+  signup:  {title: 'Create an account', sub: 'Use any email and pick a password (at least 6 characters).', btn: 'Create account', sw: 'Already have an account? Sign in', pass: true, email: true},
+  forgot:  {title: 'Reset your password', sub: "Enter your email and we'll send you a link to set a new password.", btn: 'Send reset link', sw: 'Back to sign in', pass: false, email: true},
+  newpass: {title: 'Set a new password', sub: 'Pick a new password (at least 6 characters).', btn: 'Save new password', sw: '', pass: true, email: false},
+};
+let authMode = 'signin';
+const dlg = $('#authDlg');
+function authMsg(err, ok){
+  $('#authErr').hidden = !err; $('#authErr').textContent = err || '';
+  $('#authOk').hidden = !ok; $('#authOk').textContent = ok || '';
+}
+function openAuth(mode){
+  authMode = mode; const m = AUTH[mode];
+  $('#authTitle').textContent = m.title; $('#authSub').textContent = m.sub; $('#authSubmit').textContent = m.btn;
+  $('#emailRow').hidden = !m.email; $('#passRow').hidden = !m.pass;
+  $('#authPass').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+  $('#authSwitch').hidden = !m.sw; $('#authSwitch').textContent = m.sw;
+  $('#authForgot').hidden = mode !== 'signin';
+  $('#authPass').value = ''; authMsg();
+  if (!dlg.open) dlg.showModal();
+  (m.email ? $('#authEmail') : $('#authPass')).focus();
+}
+$('#authClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#authSwitch').onclick = () => openAuth(authMode === 'signin' ? 'signup' : 'signin');
+$('#authForgot').onclick = () => openAuth('forgot');
+
+function friendly(error){
+  const m = (error && error.message || '').toLowerCase();
+  if (m.includes('invalid login')) return 'That email and password don’t match. Check them, or reset your password.';
+  if (m.includes('not confirmed')) return 'Confirm your email first: open the link we sent you, then sign in.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'That email already has an account. Sign in instead.';
+  if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Wait a few minutes and try again.';
+  if (m.includes('password')) return 'Password must be at least 6 characters.';
+  if (m.includes('email')) return 'Enter a valid email address.';
+  return 'Something went wrong. Check your connection and try again.';
+}
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#authEmail').value.trim(), password = $('#authPass').value;
+  const m = AUTH[authMode];
+  if (m.email && !/^\S+@\S+\.\S+$/.test(email)) return authMsg('Enter a valid email address.');
+  if (m.pass && password.length < 6) return authMsg('Password must be at least 6 characters.');
+  const btn = $('#authSubmit'); btn.disabled = true; authMsg();
+  const back = location.origin + location.pathname;
+  try {
+    if (authMode === 'signin'){
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if (error) return authMsg(friendly(error));
+      dlg.close(); toast('Signed in.');
+    } else if (authMode === 'signup'){
+      const {data, error} = await sb.auth.signUp({email, password, options: {emailRedirectTo: back}});
+      if (error) return authMsg(friendly(error));
+      if (data.session){ dlg.close(); toast('Account created. You’re signed in.'); }
+      else authMsg('', `Almost done. We sent a confirmation link to ${email}. Open it, then come back and sign in.`);
+    } else if (authMode === 'forgot'){
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: back});
+      if (error) return authMsg(friendly(error));
+      authMsg('', `If ${email} has an account, a reset link is on its way. Check your inbox.`);
+    } else if (authMode === 'newpass'){
+      const {error} = await sb.auth.updateUser({password});
+      if (error) return authMsg(friendly(error));
+      dlg.close(); toast('Password updated.');
+    }
+  } finally { btn.disabled = false; }
+});
+
+async function signOut(){ await sb.auth.signOut(); toast('Signed out. New sets save on this device.'); }
+
+async function setUser(u){
+  const prevId = state.user ? state.user.id : null;
+  state.user = u;
+  if (u && u.id === prevId){ renderAccount(); return; }
+  if (u){
+    loadExPrefs();
+    state.loading = true; state.sets = []; renderAll();
+    const {data, error} = await sb.from('workout_sets').select('id,reps,exercise,done_at').order('done_at', {ascending: false}).limit(10000);
+    state.loading = false;
+    if (error) toast("Couldn't load your history. Refresh the page to try again.");
+    state.sets = error ? [] : data;
+  } else {
+    state.sets = state.localSets;
+  }
+  renderAll();
+}
+
+let tt;
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2800); }
+
+renderAll();
+if (sb){
+  try {
+    const {data: {session}} = await sb.auth.getSession();
+    await setUser(session ? session.user : null);
+    sb.auth.onAuthStateChange((event, s) => {
+      setTimeout(() => {
+        setUser(s ? s.user : null);
+        if (event === 'PASSWORD_RECOVERY') openAuth('newpass');
+      }, 0);
+    });
+  } catch { toast("Couldn't reach the sign-in service. Sets save on this device for now."); }
+}
+})();
+</script>
+</body>
+</html>
