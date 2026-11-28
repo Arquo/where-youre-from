@@ -26,6 +26,11 @@
     color-scheme:dark;
   }
 }
+/* Pull-ups tab: blue instead of orange */
+:root[data-ex="pullup"]{--accent:#2563eb; --accent-ink:#ffffff; --accent-soft:rgba(37,99,235,.12)}
+@media (prefers-color-scheme: dark){
+  :root[data-ex="pullup"]{--accent:#6b9bff; --accent-ink:#0b1226; --accent-soft:rgba(107,155,255,.15)}
+}
 *,*::before,*::after{box-sizing:border-box}
 html,body{min-height:100%}
 body{
@@ -333,6 +338,7 @@ function renderTabs(){
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  document.documentElement.dataset.ex = state.ex;
   $('#pad').setAttribute('aria-label', `Add one ${E().one}`);
   $('#padHint').textContent = E().hint;
   document.title = `${E().label} · PushPull`;
