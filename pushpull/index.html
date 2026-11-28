@@ -130,7 +130,8 @@ button{font:inherit; color:inherit}
 .chart .b.today{stroke:var(--fg); stroke-width:1.5}
 .chart .gl{stroke:var(--muted); stroke-dasharray:4 4; stroke-width:1}
 .chart .base{stroke:var(--line); stroke-width:1}
-.chart .t{fill:var(--muted); font:20px var(--f-body)}
+.chart .t{fill:var(--muted); font:12.5px var(--f-body)}
+.chart svg{max-width:100%}
 .legend{display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--muted)}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
 
@@ -234,7 +235,7 @@ dialog.auth::backdrop{background:rgba(10,12,18,.55)}
     <section class="card chart" aria-labelledby="chartH">
       <h2 id="chartH">Last 30 days</h2>
       <div id="chart"></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>Goal reached</span><span><i style="background:var(--bar)"></i>Under goal</span></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Goal reached</span><span><i style="background:var(--bar)"></i>Under goal</span><span>Each block is one set</span></div>
     </section>
 
     <section class="card" aria-labelledby="histH">
@@ -434,28 +435,51 @@ function renderStats(t){
   $('#sAll').textContent = mine().reduce((s, x) => s + x.reps, 0);
 }
 
+// Each day's bar is stacked from its sets (first set at the bottom), with a small gap between sets.
+// The SVG is drawn at the chart's real pixel width so labels stay a normal size on any screen.
+let chartW = 0;
 function renderChart(t){
+  const box = $('#chart');
+  const W = chartW = Math.max(260, Math.round(box.clientWidth || 600));
+  const H = 200, top = 24, bottom = 26, ch = H - top - bottom, GAP = 2;
+  const setsByDay = {};
+  for (const s of mine()){ const k = dk(s.done_at); (setsByDay[k] = setsByDay[k] || []).push(s); }
   const days = [];
-  for (let i = -29; i <= 0; i++){ const d = dayOffset(i); days.push({d, v: t[dk(d)] || 0, today: i === 0}); }
-  const W = 600, H = 200, top = 30, bottom = 34, side = 2, ch = H - top - bottom;
-  const max = Math.max(state.goal, ...days.map(x => x.v)) * 1.08;
-  const bw = (W - side * 2) / days.length;
+  for (let i = -29; i <= 0; i++){
+    const d = dayOffset(i), k = dk(d);
+    const sets = (setsByDay[k] || []).slice().sort((a, b) => new Date(a.done_at) - new Date(b.done_at));
+    days.push({d, v: t[k] || 0, sets});
+  }
+  const max = Math.max(state.goal, ...days.map(x => x.v)) * 1.1;
+  const bw = W / days.length, w = Math.max(5, Math.min(26, bw * .7));
   const fmt = d => d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
   let bars = '';
   days.forEach((x, i) => {
     if (!x.v) return;
-    const h = Math.max(2, x.v / max * ch), bx = side + i * bw + bw * .14, w = bw * .72;
-    bars += `<rect class="b ${x.v >= state.goal ? 'met' : ''} ${x.today ? 'today' : ''}" x="${bx.toFixed(1)}" y="${(top + ch - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${fmt(x.d)}: ${x.v} ${E().many}</title></rect>`;
+    const bx = i * bw + (bw - w) / 2, met = x.v >= state.goal ? 'met' : '';
+    let y = top + ch;
+    x.sets.forEach((s, j) => {
+      const h = s.reps / max * ch;
+      const segH = Math.max(1.5, h - (j < x.sets.length - 1 ? GAP : 0));
+      y -= h;
+      bars += `<rect class="b ${met}" x="${bx.toFixed(1)}" y="${(y + (h - segH)).toFixed(1)}" width="${w.toFixed(1)}" height="${segH.toFixed(1)}" rx="1.5"><title>${fmt(x.d)} · set ${j + 1} of ${x.sets.length}: ${s.reps} ${s.reps === 1 ? E().one : E().many} (day total ${x.v})</title></rect>`;
+    });
   });
   const gy = (top + ch - state.goal / max * ch).toFixed(1);
-  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E().label} per day for the last 30 days">
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${E().label} per day for the last 30 days, split into sets">
     <line class="base" x1="0" x2="${W}" y1="${top + ch}" y2="${top + ch}"/>
-    ${bars}
     <line class="gl" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>
-    <text class="t" x="${W - 2}" y="${gy - 6}" text-anchor="end">Goal ${state.goal}</text>
-    <text class="t" x="2" y="${H - 6}">${fmt(days[0].d)}</text>
-    <text class="t" x="${W - 2}" y="${H - 6}" text-anchor="end">Today</text>
+    ${bars}
+    <text class="t" x="0" y="${gy - 6}">Goal ${state.goal}</text>
+    <text class="t" x="0" y="${H - 6}">${fmt(days[0].d)}</text>
+    <text class="t" x="${W}" y="${H - 6}" text-anchor="end">Today</text>
   </svg>`;
+}
+if ('ResizeObserver' in window){
+  new ResizeObserver(() => {
+    const w = Math.round($('#chart').clientWidth);
+    if (w && w !== chartW) renderChart(totalsByDay());
+  }).observe($('#chart'));
 }
 
 function renderHistory(t){
