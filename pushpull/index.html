@@ -60,7 +60,8 @@ button{font:inherit; color:inherit}
 .tab{min-height:38px; border:0; background:transparent; border-radius:999px; padding:0 18px; font-weight:700; font-size:15px; color:var(--muted); cursor:pointer; transition:background .15s, color .15s}
 .tab:hover{color:var(--fg)}
 .tab.on{background:var(--fg); color:var(--bg)}
-@media (max-width:640px){ .tabs{order:3; width:100%} .tab{flex:1} }
+.tab{white-space:nowrap}
+@media (max-width:640px){ .tabs{order:3; width:100%} .tab{flex:1; padding:0 8px} }
 
 .btn{min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); font-weight:600; font-size:15px; padding:0 14px; cursor:pointer; transition:background .15s, border-color .15s, transform .08s}
 .btn:hover{border-color:var(--muted)}
@@ -214,8 +215,8 @@ button{font:inherit; color:inherit}
 .plist li{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
 .plist li .who2{flex:1}
 .plist h3{margin:14px 0 4px; font-size:13px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase}
-.board .hd, .board .r{display:grid; grid-template-columns:1.6em minmax(0,1fr) repeat(4, 3.6em); gap:6px; align-items:center}
-.board .hd{font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:2px 0}
+.board .hd, .board .r{display:grid; grid-template-columns:1.6rem minmax(0,1fr) repeat(4, 3.6rem); gap:6px; align-items:center}
+.board .hd{font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:2px 6px; margin:0 -6px}
 .board .hd .grp{grid-column:span 2; text-align:center; border-bottom:1px solid var(--line); padding-bottom:4px}
 .board .hd .c{text-align:right}
 .board .r{padding:10px 6px; margin:0 -6px; border-radius:12px; border-bottom:1px solid var(--line)}
@@ -225,7 +226,7 @@ button{font:inherit; color:inherit}
 .num{font-family:var(--f-num); font-weight:700; font-size:22px; text-align:right; font-variant-numeric:tabular-nums}
 .num.pu{color:var(--push)} .num.pl{color:var(--pull)}
 @media (max-width:480px){
-  .board .hd, .board .r{grid-template-columns:1.2em minmax(0,1fr) repeat(4, 2.7em); gap:4px}
+  .board .hd, .board .r{grid-template-columns:1.2rem minmax(0,1fr) repeat(4, 2.7rem); gap:4px}
   .num{font-size:18px}
   .board .r .av{display:none}
 }
@@ -448,7 +449,7 @@ function renderTabs(){
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  document.documentElement.dataset.ex = state.ex;
+  document.documentElement.dataset.ex = state.view === 'friends' ? 'friends' : state.ex;
   $('#pad').setAttribute('aria-label', `Add one ${E().one}`);
   $('#padHint').textContent = E().hint;
   document.title = `${E().label} · PushPull`;
